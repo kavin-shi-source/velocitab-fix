@@ -62,6 +62,10 @@ public class LuckPermsHook extends Hook {
         this.enabled = false;
     }
 
+    public void clearCache(@NotNull UUID uuid) {
+        lastUpdate.remove(uuid);
+    }
+
     @NotNull
     public Role getPlayerRole(@NotNull Player player) {
         return getRoleFromMetadata(getUser(player.getUniqueId()).getCachedData().getMetaData());
@@ -102,6 +106,10 @@ public class LuckPermsHook extends Hook {
         final PlayerTabList tabList = plugin.getTabList();
         plugin.getServer().getPlayer(event.getUser().getUniqueId())
                 .ifPresent(player -> tabList.getTaskManager().runDelayed(() -> {
+                    // Bail if the player disconnected during the delay; let removePlayer do full cleanup.
+                    if (!player.isActive()) {
+                        return;
+                    }
                     final Optional<TabPlayer> tabPlayerOptional = tabList.getTabPlayer(player);
                     if (tabPlayerOptional.isEmpty()) {
                         return;

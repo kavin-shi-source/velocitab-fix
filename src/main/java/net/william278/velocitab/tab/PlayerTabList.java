@@ -315,6 +315,7 @@ public class PlayerTabList {
 
     protected void removePlayer(@NotNull Player target) {
         final UUID uuid = target.getUniqueId();
+        plugin.getLuckPermsHook().ifPresent(hook -> hook.clearCache(uuid));
         final Optional<TabPlayer> tabPlayer = getTabPlayer(target.getUniqueId());
         if (tabPlayer.isEmpty()) {
             return;

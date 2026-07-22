@@ -49,6 +49,10 @@ public class Metadata {
     }
 
     public void validateBuild(@NotNull Version version) {
+        // Build number only matters within the same version line; a newer major version is always fine.
+        if (version.compareTo(Version.fromString(velocityApiVersion)) > 0) {
+            return;
+        }
         int serverBuild = getBuildNumber(version.toString());
         if (serverBuild > 0 && serverBuild < velocityMinimumBuild) {
             throw new IllegalStateException("Your Velocity build version (#" + serverBuild + ") is not supported! " +
